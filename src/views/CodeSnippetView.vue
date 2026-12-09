@@ -5,11 +5,13 @@ import { PhCaretRight, PhCopy, PhCheck, PhDownload, PhShareNetwork } from "@phos
 import { AppButton, CodeBlock, PageHeader } from "@/components";
 import { useSnippet } from "@/composables/useSnippets";
 import { copyToClipboard, downloadAsFile, shareContent } from "@/utils";
+import FolioView from "@/views/FolioView.vue";
 
 const route = useRoute();
 const copied = ref(false);
 const snippetId = route.params.id as string;
 const { snippet, loading, error } = useSnippet(snippetId);
+const folioView = computed(() => route.query.folioView === "true");
 
 const breadcrumbs = computed(() => {
   if (!snippet.value) return [];
@@ -58,7 +60,8 @@ async function shareSnippet() {
 </script>
 
 <template>
-  <div class="snippet-view">
+  <FolioView v-if="folioView && !error" :snippet="snippet" :loading="loading" />
+  <div v-else class="snippet-view">
     <main class="main-content">
       <div class="content-wrapper">
         <!-- Error -->

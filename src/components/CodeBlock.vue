@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, shallowRef, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { PhArrowsOut } from "@phosphor-icons/vue";
 import { Codemirror } from "vue-codemirror";
 import { EditorView, lineNumbers, highlightActiveLineGutter } from "@codemirror/view";
@@ -32,6 +32,7 @@ const props = withDefaults(defineProps<CodeBlockProps>(), {
   variant: "card",
 });
 
+const route = useRoute();
 const router = useRouter();
 const view = shallowRef<EditorView>();
 
@@ -180,16 +181,7 @@ const handleReady = (payload: { view: EditorView }) => {
 };
 
 function expandToFolio() {
-  router.push({
-    name: "folio",
-    state: {
-      code: parsedCode.value,
-      title: props.title,
-      language: props.language,
-      filename: props.filename,
-      category: props.category,
-    },
-  });
+  router.push({ path: route.path, query: { ...route.query, folioView: "true" } });
 }
 </script>
 

@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
-import { useRoute } from "vue-router";
+import { ref, computed, onMounted, onUnmounted } from "vue";
 import { PhCopy, PhCheck, PhDownload } from "@phosphor-icons/vue";
 import CodeBlock from "@/components/CodeBlock.vue";
-import { copyToClipboard, downloadAsFile, snippetAPI } from "@/utils";
+import { copyToClipboard, downloadAsFile } from "@/utils";
+import type { Snippet } from "@/utils/types";
 
-const route = useRoute();
+const props = defineProps<{
+  snippet: Snippet | null;
+  loading: boolean;
+}>();
 
 const copied = ref(false);
-const code = ref("");
-const title = ref("");
-const language = ref("");
-const filename = ref("");
-const category = ref("");
-const loading = ref(true);
 const isScrolled = ref(false);
+
+const code = computed(() => props.snippet?.code ?? "");
+const title = computed(() => props.snippet?.title ?? "");
+const language = computed(() => props.snippet?.language ?? "");
+const filename = computed(() => props.snippet?.filename ?? "");
+const category = computed(() => props.snippet?.category ?? "");
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 0;
@@ -34,58 +37,7 @@ function downloadCode() {
   downloadAsFile(code.value, filename.value || "code.txt");
 }
 
-onMounted(async () => {
-  const snippetId = route.params.id as string;
-
-  if (snippetId) {
-    try {
-      const data = await snippetAPI.getById(snippetId);
-
-      if (data.success) {
-        const snippet = data.data;
-        code.value = snippet.code;
-        title.value = snippet.title;
-        language.value = snippet.language;
-        filename.value = snippet.filename;
-        category.value = snippet.category || "";
-      }
-    } catch (error) {
-      console.error("Failed to fetch snippet:", error);
-    } finally {
-      loading.value = false;
-    }
-  } else {
-    const state = history.state as {
-      code?: string;
-      title?: string;
-      language?: string;
-      filename?: string;
-      category?: string;
-    };
-
-    code.value =
-      state?.code ||
-      `# A standard implementation of the Quicksort algorithm
-def quicksort(arr):
-    if len(arr) <= 1:
-        return arr
-
-    pivot = arr[len(arr) // 2]
-    left   = [x for x in arr if x < pivot]
-    middle = [x for x in arr if x == pivot]
-    right  = [x for x in arr if x > pivot]
-
-    return quicksort(left) + middle + quicksort(right)
-
-print(quicksort([3, 6, 8, 10, 1, 2, 1]))`;
-
-    title.value = state?.title || "Quicksort";
-    language.value = state?.language || "python";
-    filename.value = state?.filename || "quicksort.py";
-    category.value = state?.category || "Sorting";
-    loading.value = false;
-  }
-
+onMounted(() => {
   window.addEventListener("scroll", handleScroll, { passive: true });
 });
 

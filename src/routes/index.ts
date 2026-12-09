@@ -23,12 +23,6 @@ const routes = [
     props: true,
   },
   {
-    path: "/folio/:id?",
-    name: "folio",
-    component: () => import("@/views/FolioView.vue"),
-    props: true,
-  },
-  {
     path: "/about",
     name: "about",
     component: () => import("@/views/AboutView.vue"),
